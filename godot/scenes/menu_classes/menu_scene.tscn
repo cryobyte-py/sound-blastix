@@ -2,27 +2,99 @@
 
 [ext_resource type="Script" uid="uid://da4h7edxhhkvm" path="res://scenes/menu_classes/menu_scene.gd" id="1_8r5f8"]
 
+[sub_resource type="GDScript" id="GDScript_8r5f8"]
+script/source = "extends MarginContainer
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+"
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_k4yk2"]
+
 [node name="MenuScene" type="Node2D" unique_id=1077673323]
 script = ExtResource("1_8r5f8")
 
-[node name="MainMenu_ButtonStart" type="Button" parent="." unique_id=132508276]
-offset_left = 341.0
-offset_top = 469.0
-offset_right = 577.0
-offset_bottom = 500.0
-size_flags_stretch_ratio = 1.2
-text = "PLAY"
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=594806136]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -3.0
+offset_top = 1.0
+offset_right = 961.0
+offset_bottom = 539.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 19
+size_flags_vertical = 19
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+script = SubResource("GDScript_8r5f8")
 
-[node name="MainMenu_LevelExplorer" type="VBoxContainer" parent="." unique_id=950984893]
-offset_left = 686.0
-offset_top = 58.0
-offset_right = 922.0
-offset_bottom = 499.0
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=862099170]
+layout_mode = 2
 
-[node name="LevelList" type="ItemList" parent="MainMenu_LevelExplorer" unique_id=28896264]
+[node name="MainMenu_LevelExplorer" type="VBoxContainer" parent="MarginContainer/HBoxContainer" unique_id=950984893]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/HBoxContainer/MainMenu_LevelExplorer" unique_id=47117293]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Select Level"
+horizontal_alignment = 1
+
+[node name="LevelList" type="ItemList" parent="MarginContainer/HBoxContainer/MainMenu_LevelExplorer" unique_id=28896264]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 19
 
-[node name="RefreshLevels" type="Button" parent="MainMenu_LevelExplorer" unique_id=517246352]
+[node name="RefreshLevels" type="Button" parent="MarginContainer/HBoxContainer/MainMenu_LevelExplorer" unique_id=517246352]
+unique_name_in_owner = true
 layout_mode = 2
 text = "REFRESH"
+
+[node name="VSeparator" type="VSeparator" parent="MarginContainer/HBoxContainer" unique_id=215013619]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="MarginContainer/HBoxContainer" unique_id=57471665]
+layout_mode = 2
+size_flags_horizontal = 22
+size_flags_vertical = 17
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer/CenterContainer" unique_id=1938268888]
+layout_mode = 2
+size_flags_horizontal = 17
+size_flags_vertical = 17
+
+[node name="Label" type="Label" parent="MarginContainer/HBoxContainer/CenterContainer/VBoxContainer" unique_id=1766739403]
+layout_mode = 2
+size_flags_vertical = 0
+size_flags_stretch_ratio = 2.0
+theme_override_font_sizes/font_size = 48
+text = "SOUND BLASTIX"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/HBoxContainer/CenterContainer/VBoxContainer" unique_id=1098926426]
+layout_mode = 2
+theme_override_constants/separation = 200
+theme_override_styles/separator = SubResource("StyleBoxEmpty_k4yk2")
+
+[node name="MainMenu_ButtonStart" type="Button" parent="MarginContainer/HBoxContainer/CenterContainer/VBoxContainer" unique_id=132508276]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 60)
+custom_maximum_size = Vector2(400, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+size_flags_stretch_ratio = 1.2
+text = "PLAY"
