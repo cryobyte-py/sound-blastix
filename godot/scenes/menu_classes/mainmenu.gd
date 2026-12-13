@@ -1,8 +1,8 @@
 extends Node
 
-@onready var start_button := $MainMenu_ButtonStart
-@onready var refresh_button := $MainMenu_LevelExplorer/RefreshLevels
-@onready var level_list_gui := $MainMenu_LevelExplorer/LevelList
+@onready var start_button := %MainMenu_ButtonStart
+@onready var refresh_button := %RefreshLevels
+@onready var level_list_gui := %LevelList
 
 func _ready() -> void:
 	refresh_button.pressed.connect(_on_refresh_button_pressed)
