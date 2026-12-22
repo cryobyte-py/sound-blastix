@@ -11,7 +11,7 @@ use serde::Serialize;
 pub const HOLD_DEFAULT: f64 = 0.0;
 pub const HIT_LENIENCY_DEFAULT: f64 = 1.0;
 pub const SCORE_MULT_DEFAULT: f64 = 1.0;
-pub const CURRENT_CHART_VERSION: &str = "0.1.0";
+pub const CURRENT_CHART_VERSION: &str = "0.1.1";
 pub const DEFAULT_AUDIO_TITLE: &str = "UNTITLED";
 pub const DEFAULT_AUDIO_LOCALE: &str = "en-US";
 
@@ -168,6 +168,8 @@ pub struct GdChartHeader {
     pub audio_title_translated: Dictionary<GString, GString>,
     #[export]
     pub effect_author: GString,
+    #[export]
+    pub difficulty_rating: i64,
 }
 impl From<Header> for Gd<GdChartHeader> {
     fn from(value: Header) -> Self {
@@ -196,6 +198,7 @@ impl From<Header> for Gd<GdChartHeader> {
             },
             effect_author: conv::opt_string_to_gstring(value.effect_author.as_ref()),
             jacket_artist: conv::opt_string_to_gstring(value.jacket_artist.as_ref()),
+            difficulty_rating: conv::opt_t_to_defaultable_t(value.difficulty_rating, 0),
         })
     }
 }
@@ -270,6 +273,9 @@ pub struct GdChartFooter {
 impl From<Footer> for Gd<GdChartFooter> {
     fn from(mut value: Footer) -> Self {
         Gd::from_init_fn(|base| {
+            // FIXME: This is bad because it will always end up reversing the resulting array
+            // We call sort_unstable_by as a temporary(?) measure but we need a better approach eventually
+            // to preserve order faithfully
             let mut vfx_ids = Array::new();
             let len = value.vfx_ids.iter().len();
             for _ in 0..len {
@@ -285,6 +291,9 @@ impl From<Footer> for Gd<GdChartFooter> {
                     value.var_sv.pop().expect("Should always exist").into();
                 var_sv.push(&inner);
             }
+            var_sv.sort_unstable_by(|a: &Gd<GdChartVarSv>, b: &Gd<GdChartVarSv>| {
+                a.bind().beat.total_cmp(&b.bind().beat)
+            });
             let mut var_bpm = Array::new();
             let len = value.var_bpm.iter().len();
             for _ in 0..len {
@@ -292,6 +301,9 @@ impl From<Footer> for Gd<GdChartFooter> {
                     value.var_bpm.pop().expect("Should always exist").into();
                 var_bpm.push(&inner);
             }
+            var_bpm.sort_unstable_by(|a: &Gd<GdChartVarBpm>, b: &Gd<GdChartVarBpm>| {
+                a.bind().beat.total_cmp(&b.bind().beat)
+            });
             GdChartFooter {
                 base,
                 var_bpm,
@@ -370,9 +382,9 @@ pub struct Chart {
     pub body: Body,
     pub footer: Footer,
 }
-impl TryFrom<&str> for Chart {
-    type Error = toml::de::Error;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl core::str::FromStr for Chart {
+    type Err = toml::de::Error;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         toml::from_str(value)
     }
 }
@@ -456,6 +468,11 @@ pub struct Header {
     pub audio_title_translated: Option<HashMap<String, String>>,
     /// The author who charted the song.
     pub effect_author: Option<String>,
+    /// The supposed difficulty of the chart. Should range from 1 to 20, but not strictly so.
+    ///
+    /// This field is meant as a temporary measure until a just-in-time difficulty calculation module is made.
+    /// It will be deprecated in the future.
+    pub difficulty_rating: Option<i64>,
 }
 impl From<&GdChartHeader> for Header {
     fn from(value: &GdChartHeader) -> Self {
@@ -481,6 +498,7 @@ impl From<&GdChartHeader> for Header {
             },
             jacket_artist: conv::gstring_to_opt_string(&value.jacket_artist),
             effect_author: conv::gstring_to_opt_string(&value.effect_author),
+            difficulty_rating: conv::defaultable_t_to_opt_t(value.difficulty_rating, 0),
         }
     }
 }
@@ -504,6 +522,7 @@ pub struct HeaderJacketSection {
 pub struct HeaderMetaSection {
     pub chart_version: String,
     pub effect_author: Option<String>,
+    pub difficulty_rating: Option<i64>,
 }
 
 impl Header {
@@ -526,6 +545,7 @@ impl Header {
             audio_title_translated: audio_section.audio_title_translated,
             jacket_path: jacket_section.jacket_path,
             jacket_artist: jacket_section.jacket_artist,
+            difficulty_rating: meta_section.difficulty_rating,
         }
     }
 }
@@ -535,7 +555,7 @@ impl Default for Header {
             chart_version: CURRENT_CHART_VERSION.to_string(),
             start_offset_ms: 0.0,
             beat_offset_ms: 0.0,
-            duration_s: 60.0,
+            duration_s: 120.0,
             jacket_path: String::new(),
             audio_path: String::new(),
             audio_artist: None,
@@ -544,6 +564,7 @@ impl Default for Header {
             audio_title_translated: None,
             effect_author: None,
             jacket_artist: None,
+            difficulty_rating: None,
         }
     }
 }
